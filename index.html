@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расписание 6 класса</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; padding: 15px; background: #eef2f7; }
+  h1 { text-align: center; color: #2c3e50; font-size: 22px; }
+  .tabs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs button { padding: 8px 14px; border: none; border-radius: 20px; background: #fff; color: #555; cursor: pointer; font-size: 14px; }
+  .tabs button.active { background: #4a90d9; color: #fff; }
+  .day { display: none; }
+  .day.active { display: block; }
+  table { width: 100%; max-width: 500px; margin: 0 auto; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 15px; }
+  th { background: #4a90d9; color: #fff; }
+  .time { color: #888; font-size: 13px; white-space: nowrap; }
+  .sub { font-weight: bold; }
+  .note { text-align: center; color: #999; font-size: 12px; margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<h1>📅 Расписание 6 класса</h1>
+
+<div class="tabs" id="tabs"></div>
+
+<div id="days"></div>
+
+<div class="note">Обновил расписание — обнови страницу (Ctrl+F5), чтобы увидеть свежее</div>
+
+<script>
+// ===== РЕДАКТИРУЙ ТОЛЬКО ЗДЕСЬ =====
+// Просто список предметов через запятую. Понедельник — 7 штук, остальные — по 6.
+const RASP = {
+  "Понедельник": ["Математика", "Русский язык", "Литература", "Английский", "История", "Физкультура", "Технология"],
+  "Вторник":     ["Математика", "Русский язык", "Биология", "Английский", "География", "Физкультура"],
+  "Среда":       ["Русский язык", "Математика", "Информатика", "Литература", "Музыка", "ОБЖ"],
+  "Четверг":     ["Английский", "Математика", "История", "ИЗО", "Биология", "Русский язык"],
+  "Пятница":     ["Обществознание", "Математика", "Физкультура", "Литература", "Информатика", "География"]
+};
+// ==================================
+
+// Время уроков считается само: старт 8:30, урок 45 мин, перемена 15 мин
+function urokTime(n) {
+  const start = 8 * 60 + 30 + (n - 1) * 60; // минуты с полуночи
+  const end = start + 45;
+  const fmt = m => Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
+  return fmt(start) + "–" + fmt(end);
+}
+
+const tabsBox = document.getElementById("tabs");
+const daysBox = document.getElementById("days");
+
+const names = Object.keys(RASP);
+let todayIdx = (new Date().getDay() + 6) % 7; // 0 = понедельник
+if (todayIdx > 4) todayIdx = 0; // в выходные показываем понедельник
+
+names.forEach((name, i) => {
+  const btn = document.createElement("button");
+  btn.textContent = name;
+  btn.onclick = () => show(i);
+  tabsBox.appendChild(btn);
+
+  const div = document.createElement("div");
+  div.className = "day";
+  let html = "<table><tr><th>Время</th><th>Урок</th></tr>";
+  RASP[name].forEach((subj, j) => {
+    html += `<tr><td class="time">${urokTime(j + 1)}</td><td class="sub">${subj}</td></tr>`;
+  });
+  html += "</table>";
+  div.innerHTML = html;
+  daysBox.appendChild(div);
+});
+
+function show(i) {
+  document.querySelectorAll(".tabs button").forEach((b, j) => b.classList.toggle("active", j === i));
+  document.querySelectorAll(".day").forEach((d, j) => d.classList.toggle("active", j === i));
+}
+
+show(todayIdx);
+</script>
+</body>
+</html>
